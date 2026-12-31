@@ -329,6 +329,8 @@ jobs:
       - name: Verify custom patches
         working-directory: zwrt
         run: |
+          test ! -e feeds/luci/modules/luci-mod-status/htdocs/luci-static/resources/view/status/include/25_storage.js || { echo "LuCI 概览存储区块未移除"; exit 1; }
+          grep -q 'blobmsg_add_u64(b, "tcp"' feeds/luci/libs/rpcd-mod-luci/src/client-traffic.c || { echo "rpcd-mod-luci tcp/udp 上报未生效"; exit 1; }
           grep -q '^CONFIG_TARGET_.*_DEVICE_.*=y$' .config || { echo "make defconfig 未保留设备目标"; exit 1; }
           grep -q "^DISTRIB_DESCRIPTION='ZWRT r$(date +%Y)-" package/base-files/files/etc/openwrt_release || { echo "固件版本描述未生效"; exit 1; }
           ! grep -q "^DISTRIB_REVISION='r0-" package/base-files/files/etc/openwrt_release || { echo "DISTRIB_REVISION 仍残留 r0- 前缀"; exit 1; }
@@ -380,5 +382,4 @@ jobs:
             - Source: `fxfall/ZWRT@master` (`${{ steps.zwrt.outputs.sha }}`)
             - Config: `${{ inputs.config_file || 'configs/zte_g7615.config' }}`
             - Target: `zte/zx279132` · `zte_g7615` (ZX279132)
-            - Plugins: `luci-app-sing` + `luci-theme-glass` + `luci-app-store` (iStore)
           files: release/*
